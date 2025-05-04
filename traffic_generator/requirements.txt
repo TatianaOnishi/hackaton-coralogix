@@ -1,0 +1,9 @@
+requests
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-exporter-otlp
+opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-instrumentation-requests
+python-dotenv
+opentelemetry-propagator-b3
+opentelemetry-distro

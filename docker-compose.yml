@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  otel-collector:
+    container_name: otel-collector
+    image: otel/opentelemetry-collector-contrib
+    ports:
+      - 1888:1888   # pprof extension
+      - 8888:8888   # Prometheus metrics
+      - 8889:8889   # Prometheus exporter metrics
+      - 13133:13133 # health_check
+      - 4317:4317   # OTLP gRPC
+      - 4318:4318   # OTLP http
+      - 55679:55679 # zpages
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:13133/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - app-network
+
+
+  frontend:
+    container_name: frontend
+    image: nginx:latest
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    networks:
+      - app-network
+    depends_on:
+      - users_service
+      - ranking_service
+      - matches_service
+
+  users_service:
+    container_name: users_service
+    build:
+      context: ./users_service
+    ports:
+      - "5000:5000"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - SERVICE_NAME=users-service
+      - MATCHES_SERVICE_URL=http://matches_service:5002  # Nome do serviço no Docker
+    networks:
+      - app-network
+
+  ranking_service:
+    container_name: ranking_service
+    build:
+      context: ./ranking_service
+    ports:
+      - "5001:5001"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - SERVICE_NAME=ranking-service
+    networks:
+      - app-network
+    depends_on:
+      - otel-collector
+      - users_service
+
+  matches_service:
+    container_name: matches_service
+    build:
+      context: ./matches_service
+    ports:
+      - "5002:5002"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - SERVICE_NAME=matches-service
+    networks:
+      - app-network
+
+  traffic_generator:
+    container_name: traffic_generator
+    build:
+      context: ./traffic_generator
+    environment:
+      - OTEL_SERVICE_NAME=traffic-generator
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_METRICS_EXPORTER=otlp
+      - OTEL_PYTHON_TRACER_PROVIDER=otel
+      - OTEL_PYTHON_METER_PROVIDER=otel
+    networks:
+      - app-network
+    depends_on:
+      - otel-collector
+      - users_service
+      - matches_service
+      - ranking_service
+      
+networks:
+  app-network:
+    driver: bridge

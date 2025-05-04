@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: users-service
+  labels:
+    app: users-service
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: users-service
+  template:
+    metadata:
+      labels:
+        app: users-service
+    spec:
+      containers:
+      - name: users-service
+        image: users-service:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "http://otel-collector.default:4317"
+        - name: SERVICE_NAME
+          value: "users-service"
+        - name: MATCHES_SERVICE_URL
+          value: "http://matches-service.default:5002"
+        readinessProbe:
+          httpGet:
+            path: "/users"
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: "/users"
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 10

@@ -1,0 +1,13 @@
+flask
+requests
+opentelemetry-distro
+opentelemetry-exporter-otlp
+opentelemetry-instrumentation
+opentelemetry-instrumentation-flask
+opentelemetry-sdk
+python-dotenv
+gunicorn
+opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-instrumentation-requests
+opentelemetry-propagator-b3
+flask-cors

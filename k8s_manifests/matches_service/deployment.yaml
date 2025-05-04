@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matches-service
+  labels:
+    app: matches-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: matches-service
+  template:
+    metadata:
+      labels:
+        app: matches-service
+    spec:
+      containers:
+        - name: matches-service
+          image: matches-service-image
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5002
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://otel-collector:4317"

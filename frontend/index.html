@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Partidas e Rankings</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>Sistema de Partidas e Rankings</h1>
+
+    <div class="container">
+        <div class="panel">
+            <h2>Criar Novo Usuário</h2>
+            <form id="userForm">
+                <input type="text" id="name" placeholder="Nome do usuário" required>
+                <input type="email" id="email" placeholder="Email do usuário" required>
+                <button type="submit">Criar Usuário</button>
+            </form>
+
+            <h2>Usuários Cadastrados</h2>
+            <div id="usersList">
+                <p class="loading">Carregando usuários...</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Partidas Recentes</h2>
+            <div id="matchesList">
+                <p class="loading">Carregando partidas...</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Ranking de Pontuações</h2>
+            <div id="rankingList">
+                <p class="loading">Carregando ranking...</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { loadUsers } from './scripts/users.js';
+        import { loadMatches } from './scripts/matches.js';
+        import { loadRanking } from './scripts/rankings.js';
+        import { setupGlobalControls } from './scripts/globalControls.js';
+    
+        document.addEventListener('DOMContentLoaded', () => {
+            setupGlobalControls(); // Configura o botão global primeiro
+            // As funções load... serão chamadas pelo setupGlobalControls
+        });
+    </script>
+
+
+    <div class="global-controls">
+        <button id="toggleAllData">Ver mais</button>
+    </div>
+</body>
+</html>
