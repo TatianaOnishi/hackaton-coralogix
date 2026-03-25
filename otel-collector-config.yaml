@@ -16,16 +16,16 @@ extensions:
 
 exporters:
   coralogix:
-    application_name: ""
-    domain: #"Adicionar Endpoint"
-    private_key: #"Adicionar api-key"
-    subsystem_name: ""
+    application_name: "randomix"
+    domain: "cx498.coralogix.com"
+    private_key: "cxtp_"
+    subsystem_name: "randomix"
     timeout: 30s
   
   otlphttp:
-    endpoint: #Adicionar Endpoint
+    endpoint: "https://ingress.coralogix.com/v1/otel"
     headers:
-      api-key: #Adicionar api-key
+      Authorization: "Bearer cxtp_"
 
 service:
   extensions: [health_check]
